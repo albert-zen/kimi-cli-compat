@@ -54,6 +54,55 @@ Run `kimi` command in the directory you want to work on, then send `/setup` to s
 
 After setup, Kimi CLI will be ready to use. You can send `/help` to get more information.
 
+## Configuration
+
+Kimi CLI supports flexible configuration of API providers and models. You can manage multiple providers (OpenAI, Anthropic, Kimi, etc.) and switch between them easily.
+
+### Quick Configuration
+
+Run the interactive setup wizard:
+
+```bash
+kimi config setup
+```
+
+Or manually configure providers and models:
+
+```bash
+# Add an API provider
+kimi config provider add \
+  --name my-openai \
+  --type openai_legacy \
+  --base-url https://api.openai.com/v1 \
+  --api-key sk-...
+
+# Add a model
+kimi config model add \
+  --name gpt-4 \
+  --provider my-openai \
+  --model-id gpt-4 \
+  --max-context 128000
+
+# Set as default
+kimi config model set-default --name gpt-4
+```
+
+### Environment Variables
+
+Override configuration with environment variables:
+
+```bash
+# Provider-specific
+export OPENAI_API_KEY="sk-..."
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+
+# Or generic
+export LLM_PROVIDER_API_KEY="sk-..."
+export LLM_MODEL_NAME="gpt-4"
+```
+
+See [CONFIG_README.md](./CONFIG_README.md) for detailed configuration guide.
+
 ## Features
 
 ### Shell mode

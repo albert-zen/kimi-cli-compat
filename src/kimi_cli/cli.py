@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 
 import typer
 
+from kimi_cli.cli_config import config_cli
 from kimi_cli.constant import VERSION
 
 
@@ -349,6 +350,8 @@ def kimi(
         except Reload:
             continue
 
+
+cli.add_typer(config_cli, name="config")
 
 if __name__ == "__main__":
     if "kimi_cli.cli" not in sys.modules:
