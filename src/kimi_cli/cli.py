@@ -203,7 +203,7 @@ def main(
     # Only run main CLI if no subcommand is invoked
     if ctx is not None and ctx.invoked_subcommand is not None:
         return
-        
+
     from kimi_cli.app import KimiCLI
     from kimi_cli.session import Session
     from kimi_cli.share import get_share_dir

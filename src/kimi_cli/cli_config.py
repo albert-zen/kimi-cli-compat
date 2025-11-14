@@ -1,21 +1,18 @@
 from __future__ import annotations
 
-import sys
-import typer
-from pathlib import Path
 from typing import Annotated
 
-from kimi_cli.config import (
-    Config,
-    LLMProvider,
-    LLMModel,
-    load_config,
-    save_config,
-    get_config_file,
-)
-from kimi_cli.llm import ProviderType
+import typer
 from pydantic import SecretStr
 
+from kimi_cli.config import (
+    LLMModel,
+    LLMProvider,
+    get_config_file,
+    load_config,
+    save_config,
+)
+from kimi_cli.llm import ProviderType
 
 config_cli = typer.Typer(
     name="config",
@@ -52,7 +49,7 @@ def manage_provider(
         typer.Option(
             "--type",
             "-t",
-            help=f"Provider type: kimi, openai_legacy, openai_responses, anthropic, _chaos",
+            help="Provider type: kimi, openai_legacy, openai_responses, anthropic, _chaos",
         ),
     ] = None,
     base_url: Annotated[
@@ -88,7 +85,7 @@ def manage_provider(
         if not config.providers:
             typer.echo("No providers configured.")
             return
-        
+
         typer.echo("Configured providers:\n")
         for provider_name, provider in config.providers.items():
             typer.echo(f"  {provider_name}:")
@@ -96,7 +93,7 @@ def manage_provider(
             typer.echo(f"    Base URL: {provider.base_url}")
             typer.echo(f"    API Key: {'******' if provider.api_key else 'Not set'}")
             if provider.custom_headers:
-                typer.echo(f"    Custom Headers:")
+                typer.echo("    Custom Headers:")
                 for key, value in provider.custom_headers.items():
                     typer.echo(f"      {key}: {value}")
             typer.echo()
@@ -111,9 +108,9 @@ def manage_provider(
             raise typer.BadParameter("--base-url is required for add action")
         if not api_key:
             raise typer.BadParameter("--api-key is required for add action")
-        
+
         provider_type = _validate_provider_type(type)
-        
+
         # Parse custom headers
         custom_headers = {}
         if header:
@@ -122,14 +119,14 @@ def manage_provider(
                     raise typer.BadParameter(f"Header must be in format 'Key: Value', got '{h}'")
                 key, value = h.split(":", 1)
                 custom_headers[key.strip()] = value.strip()
-        
+
         provider = LLMProvider(
             type=provider_type,
             base_url=base_url,
             api_key=SecretStr(api_key),
             custom_headers=custom_headers or None,
         )
-        
+
         config.providers[name] = provider
         save_config(config, config_file)
         typer.echo(f"Provider '{name}' added successfully.")
@@ -138,18 +135,20 @@ def manage_provider(
     if action == "remove":
         if not name:
             raise typer.BadParameter("--name is required for remove action")
-        
+
         if name not in config.providers:
             raise typer.BadParameter(f"Provider '{name}' not found")
-        
+
         # Check if provider is used by any models
-        used_by = [model_name for model_name, model in config.models.items() if model.provider == name]
+        used_by = [
+            model_name for model_name, model in config.models.items() if model.provider == name
+        ]
         if used_by:
             raise typer.BadParameter(
                 f"Provider '{name}' is used by models: {', '.join(used_by)}. "
                 "Remove or update these models first."
             )
-        
+
         del config.providers[name]
         save_config(config, config_file)
         typer.echo(f"Provider '{name}' removed successfully.")
@@ -214,7 +213,7 @@ def manage_model(
         if not config.models:
             typer.echo("No models configured.")
             return
-        
+
         typer.echo("Configured models:\n")
         for model_name, model in config.models.items():
             is_default = " (default)" if config.default_model == model_name else ""
@@ -234,10 +233,12 @@ def manage_model(
             raise typer.BadParameter("--provider is required for add action")
         if not model_id:
             raise typer.BadParameter("--model-id is required for add action")
-        
+
         if provider not in config.providers:
-            raise typer.BadParameter(f"Provider '{provider}' not found. Add it first with 'kimi config provider add'")
-        
+            raise typer.BadParameter(
+                f"Provider '{provider}' not found. Add it first with 'kimi config provider add'"
+            )
+
         # Validate capabilities
         valid_capabilities = ["image_in", "thinking"]
         if capabilities:
@@ -246,14 +247,14 @@ def manage_model(
                     raise typer.BadParameter(
                         f"Capability '{cap}' is not valid. Must be one of: {', '.join(valid_capabilities)}"
                     )
-        
+
         model = LLMModel(
             provider=provider,
             model=model_id,
             max_context_size=max_context,
             capabilities=set(capabilities) if capabilities else None,
         )
-        
+
         config.models[name] = model
         save_config(config, config_file)
         typer.echo(f"Model '{name}' added successfully.")
@@ -262,15 +263,15 @@ def manage_model(
     if action == "remove":
         if not name:
             raise typer.BadParameter("--name is required for remove action")
-        
+
         if name not in config.models:
             raise typer.BadParameter(f"Model '{name}' not found")
-        
+
         if config.default_model == name:
             raise typer.BadParameter(
                 f"Model '{name}' is the default model. Set a different default first."
             )
-        
+
         del config.models[name]
         save_config(config, config_file)
         typer.echo(f"Model '{name}' removed successfully.")
@@ -279,10 +280,10 @@ def manage_model(
     if action == "set-default":
         if not name:
             raise typer.BadParameter("--name is required for set-default action")
-        
+
         if name not in config.models:
             raise typer.BadParameter(f"Model '{name}' not found")
-        
+
         config.default_model = name
         save_config(config, config_file)
         typer.echo(f"Default model set to '{name}'.")
@@ -298,10 +299,10 @@ def interactive_setup():
     """Interactive setup wizard for providers and models."""
     typer.echo("Kimi CLI Configuration Setup Wizard\n")
     typer.echo("This wizard will help you configure API providers and models.\n")
-    
+
     config_file = get_config_file()
     config = load_config(config_file)
-    
+
     # Check if we have existing configuration
     if config.providers or config.models:
         typer.echo("Current configuration:")
@@ -310,23 +311,23 @@ def interactive_setup():
         if config.default_model:
             typer.echo(f"  * Default model: {config.default_model}")
         typer.echo()
-        
+
         action = typer.prompt(
-            "What do you want to do? (add/reconfigure/cancel)",
-            type=str,
-            default="cancel"
+            "What do you want to do? (add/reconfigure/cancel)", type=str, default="cancel"
         )
-        
+
         if action not in ["add", "reconfigure", "cancel"]:
             typer.echo(f"Invalid choice: {action}")
             typer.echo("Setup cancelled.")
             return
-        
+
         if action == "cancel":
             typer.echo("Setup cancelled.")
             return
         elif action == "reconfigure":
-            if typer.confirm("Are you sure you want to clear existing configuration?", default=False):
+            if typer.confirm(
+                "Are you sure you want to clear existing configuration?", default=False
+            ):
                 config = get_default_config()
                 typer.echo("Configuration cleared. Starting fresh...\n")
             else:
@@ -334,25 +335,25 @@ def interactive_setup():
                 return
         else:  # "add"
             typer.echo("Adding new configuration to existing setup...\n")
-    
+
     # Provider setup - always show this option
     add_provider = True
     if config.providers:
         add_provider = typer.confirm("Do you want to add a new provider?", default=True)
-    
+
     if add_provider:
         typer.echo("\nStep 1: Add an API Provider")
         typer.echo("-" * 40)
-        
+
         provider_name = typer.prompt("Provider name (e.g., 'my-openai')")
-        
+
         typer.echo("\nProvider types:")
         typer.echo("  - kimi: Moonshot AI (Kimi)")
         typer.echo("  - openai_legacy: OpenAI (Legacy Chat API)")
         typer.echo("  - openai_responses: OpenAI (Responses API)")
         typer.echo("  - anthropic: Anthropic (Claude)")
         typer.echo("  - _chaos: Chaos (for testing)")
-        
+
         # Provider type selection with manual validation
         valid_provider_types = ["kimi", "openai_legacy", "openai_responses", "anthropic", "_chaos"]
         while True:
@@ -361,7 +362,7 @@ def interactive_setup():
                 break
             typer.echo(f"Invalid provider type. Must be one of: {', '.join(valid_provider_types)}")
             typer.echo("Please try again.")
-        
+
         # Default URLs for common providers
         default_urls = {
             "kimi": "https://api.moonshot.cn/v1",
@@ -370,10 +371,10 @@ def interactive_setup():
             "anthropic": "https://api.anthropic.com",
             "_chaos": "http://localhost:8000",
         }
-        
+
         base_url = typer.prompt("API Base URL", default=default_urls.get(provider_type, ""))
         api_key = typer.prompt("API Key", hide_input=True)
-        
+
         custom_headers = {}
         if typer.confirm("Add custom headers?", default=False):
             while True:
@@ -382,37 +383,37 @@ def interactive_setup():
                     break
                 header_value = typer.prompt("Header value")
                 custom_headers[header_key] = header_value
-        
+
         provider = LLMProvider(
             type=provider_type,
             base_url=base_url,
             api_key=SecretStr(api_key),
             custom_headers=custom_headers or None,
         )
-        
+
         config.providers[provider_name] = provider
         typer.echo(f"\nProvider '{provider_name}' added successfully.\n")
-    
+
     # Model setup - always show this option
     add_model = True
     if config.models:
         add_model = typer.confirm("Do you want to add a new model?", default=True)
-    
+
     if add_model:
         typer.echo("\nStep 2: Add a Model")
         typer.echo("-" * 40)
-        
+
         model_name = typer.prompt("Model name (e.g., 'kimi-coder')")
-        
+
         # List available providers
         if not config.providers:
             typer.echo("[red]Error: No providers available. Add a provider first.[/red]")
             return
-            
+
         typer.echo("\nAvailable providers:")
         for i, (name, provider) in enumerate(config.providers.items(), 1):
             typer.echo(f"  {i}. {name} ({provider.type})")
-        
+
         provider_names = list(config.providers.keys())
         # Provider selection with manual validation
         while True:
@@ -423,10 +424,12 @@ def interactive_setup():
                     provider_name = provider_names[choice_num - 1]
                     break
                 else:
-                    typer.echo(f"Invalid choice. Please enter a number between 1 and {len(provider_names)}")
+                    typer.echo(
+                        f"Invalid choice. Please enter a number between 1 and {len(provider_names)}"
+                    )
             except ValueError:
                 typer.echo("Invalid input. Please enter a number.")
-        
+
         # Default model IDs
         provider_type = config.providers[provider_name].type
         default_models = {
@@ -436,37 +439,37 @@ def interactive_setup():
             "anthropic": "claude-3-5-sonnet-latest",
             "_chaos": "chaos-model",
         }
-        
+
         model_id = typer.prompt("Model ID", default=default_models.get(provider_type, ""))
         max_context = typer.prompt("Max context size (tokens)", default=100000, type=int)
-        
+
         capabilities = []
         if typer.confirm("Support image input?", default=False):
             capabilities.append("image_in")
         if typer.confirm("Support thinking/reasoning?", default=False):
             capabilities.append("thinking")
-        
+
         model = LLMModel(
             provider=provider_name,
             model=model_id,
             max_context_size=max_context,
             capabilities=set(capabilities) if capabilities else None,
         )
-        
+
         config.models[model_name] = model
         typer.echo(f"\nModel '{model_name}' added successfully.\n")
-    
+
     # Set default model
     if config.models:
         if not config.default_model:
             typer.echo("\nStep 3: Set Default Model")
             typer.echo("-" * 40)
-            
+
             typer.echo("\nAvailable models:")
             model_names = list(config.models.keys())
             for i, name in enumerate(model_names, 1):
                 typer.echo(f"  {i}. {name}")
-            
+
             # Default model selection with manual validation
             while True:
                 default_choice = typer.prompt("Select default model", type=str)
@@ -476,7 +479,9 @@ def interactive_setup():
                         config.default_model = model_names[choice_num - 1]
                         break
                     else:
-                        typer.echo(f"Invalid choice. Please enter a number between 1 and {len(model_names)}")
+                        typer.echo(
+                            f"Invalid choice. Please enter a number between 1 and {len(model_names)}"
+                        )
                 except ValueError:
                     typer.echo("Invalid input. Please enter a number.")
             typer.echo(f"\nDefault model set to '{config.default_model}'.")
@@ -490,7 +495,7 @@ def interactive_setup():
                 for i, name in enumerate(model_names, 1):
                     is_current = " (current)" if name == current_default else ""
                     typer.echo(f"  {i}. {name}{is_current}")
-                
+
                 # Change default model selection with manual validation
                 while True:
                     default_choice = typer.prompt("Select new default model", type=str)
@@ -500,11 +505,13 @@ def interactive_setup():
                             config.default_model = model_names[choice_num - 1]
                             break
                         else:
-                            typer.echo(f"Invalid choice. Please enter a number between 1 and {len(model_names)}")
+                            typer.echo(
+                                f"Invalid choice. Please enter a number between 1 and {len(model_names)}"
+                            )
                     except ValueError:
                         typer.echo("Invalid input. Please enter a number.")
                 typer.echo(f"\nDefault model changed to '{config.default_model}'.")
-    
+
     # Save configuration
     save_config(config, config_file)
     typer.echo(f"\nConfiguration saved to {config_file}")
@@ -516,16 +523,16 @@ def show_config():
     """Show current configuration."""
     config_file = get_config_file()
     config = load_config(config_file)
-    
+
     typer.echo(f"Configuration file: {config_file}\n")
-    
+
     typer.echo("Providers:")
     if config.providers:
         for name, provider in config.providers.items():
             typer.echo(f"  {name}: {provider.type} - {provider.base_url}")
     else:
         typer.echo("  (none)")
-    
+
     typer.echo("\nModels:")
     if config.models:
         for name, model in config.models.items():

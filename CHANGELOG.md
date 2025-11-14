@@ -16,6 +16,7 @@ Only write entries that are worth mentioning to users.
 - UI: Add warning when API key is overridden by `KIMI_API_KEY` environment variable
 - UI: Make a bell sound when there's an approval request
 - Core: Fix context compaction and clearing on Windows
+- MetaCmd: Enhanced `/setup` command to support user-configured providers from `config provider` command
 
 ## [0.53] - 2025-11-12
 

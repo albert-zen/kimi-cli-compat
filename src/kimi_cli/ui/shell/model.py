@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from rich.table import Table
 
@@ -16,8 +16,6 @@ if TYPE_CHECKING:
 @meta_command
 async def model(app: ShellApp, args: list[str]):
     """Manage or switch model (usage: /model [list|switch <name>])"""
-    import sys
-    from kimi_cli.ui.shell.visualize import auto_escape
 
     config = load_config()
 
@@ -48,7 +46,9 @@ async def model(app: ShellApp, args: list[str]):
 
         if not config.default_model and config.models:
             console.print("\n[red]Warning: No default model is configured.[/]")
-            console.print("Please use '/model switch <name>' or 'kimi config model set-default <name>' to set one.")
+            console.print(
+                "Please use '/model switch <name>' or 'kimi config model set-default <name>' to set one."
+            )
         return
 
     if args[0] == "switch":
