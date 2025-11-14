@@ -272,4 +272,5 @@ from . import (  # noqa: E402
     debug,  # noqa: F401
     setup,  # noqa: F401
     update,  # noqa: F401
+    model,  # noqa: F401
 )

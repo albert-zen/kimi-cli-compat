@@ -1,0 +1,29 @@
+{
+  "providers": {
+    "kimi": {
+      "type": "kimi",
+      "base_url": "https://api.moonshot.cn/v1",
+      "api_key": "test-key"
+    }
+  },
+  "models": {
+    "kimi-default": {
+      "provider": "kimi",
+      "model": "moonshot-v1-8k",
+      "max_context_size": 8000,
+      "capabilities": ["thinking"]
+    },
+    "kimi-long": {
+      "provider": "kimi",
+      "model": "moonshot-v1-32k",
+      "max_context_size": 32000,
+      "capabilities": ["thinking"]
+    }
+  },
+  "default_model": "kimi-default",
+  "loop_control": {
+    "max_steps_per_run": 100,
+    "max_retries_per_step": 3
+  },
+  "services": {}
+}

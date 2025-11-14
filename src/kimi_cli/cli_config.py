@@ -302,9 +302,46 @@ def interactive_setup():
     config_file = get_config_file()
     config = load_config(config_file)
     
-    # Provider setup
-    if not config.providers:
-        typer.echo("Step 1: Add an API Provider")
+    # Check if we have existing configuration
+    if config.providers or config.models:
+        typer.echo("Current configuration:")
+        typer.echo(f"  * {len(config.providers)} provider(s)")
+        typer.echo(f"  * {len(config.models)} model(s)")
+        if config.default_model:
+            typer.echo(f"  * Default model: {config.default_model}")
+        typer.echo()
+        
+        action = typer.prompt(
+            "What do you want to do? (add/reconfigure/cancel)",
+            type=str,
+            default="cancel"
+        )
+        
+        if action not in ["add", "reconfigure", "cancel"]:
+            typer.echo(f"Invalid choice: {action}")
+            typer.echo("Setup cancelled.")
+            return
+        
+        if action == "cancel":
+            typer.echo("Setup cancelled.")
+            return
+        elif action == "reconfigure":
+            if typer.confirm("Are you sure you want to clear existing configuration?", default=False):
+                config = get_default_config()
+                typer.echo("Configuration cleared. Starting fresh...\n")
+            else:
+                typer.echo("Setup cancelled.")
+                return
+        else:  # "add"
+            typer.echo("Adding new configuration to existing setup...\n")
+    
+    # Provider setup - always show this option
+    add_provider = True
+    if config.providers:
+        add_provider = typer.confirm("Do you want to add a new provider?", default=True)
+    
+    if add_provider:
+        typer.echo("\nStep 1: Add an API Provider")
         typer.echo("-" * 40)
         
         provider_name = typer.prompt("Provider name (e.g., 'my-openai')")
@@ -316,10 +353,14 @@ def interactive_setup():
         typer.echo("  - anthropic: Anthropic (Claude)")
         typer.echo("  - _chaos: Chaos (for testing)")
         
-        provider_type = typer.prompt(
-            "Provider type",
-            type=typer.Choice(["kimi", "openai_legacy", "openai_responses", "anthropic", "_chaos"])
-        )
+        # Provider type selection with manual validation
+        valid_provider_types = ["kimi", "openai_legacy", "openai_responses", "anthropic", "_chaos"]
+        while True:
+            provider_type = typer.prompt("Provider type")
+            if provider_type in valid_provider_types:
+                break
+            typer.echo(f"Invalid provider type. Must be one of: {', '.join(valid_provider_types)}")
+            typer.echo("Please try again.")
         
         # Default URLs for common providers
         default_urls = {
@@ -352,31 +393,46 @@ def interactive_setup():
         config.providers[provider_name] = provider
         typer.echo(f"\nProvider '{provider_name}' added successfully.\n")
     
-    # Model setup
-    if not config.models:
-        typer.echo("Step 2: Add a Model")
+    # Model setup - always show this option
+    add_model = True
+    if config.models:
+        add_model = typer.confirm("Do you want to add a new model?", default=True)
+    
+    if add_model:
+        typer.echo("\nStep 2: Add a Model")
         typer.echo("-" * 40)
         
         model_name = typer.prompt("Model name (e.g., 'kimi-coder')")
         
         # List available providers
+        if not config.providers:
+            typer.echo("[red]Error: No providers available. Add a provider first.[/red]")
+            return
+            
         typer.echo("\nAvailable providers:")
         for i, (name, provider) in enumerate(config.providers.items(), 1):
             typer.echo(f"  {i}. {name} ({provider.type})")
         
         provider_names = list(config.providers.keys())
-        provider_choice = typer.prompt(
-            "Select provider",
-            type=typer.Choice([str(i) for i in range(1, len(provider_names) + 1)]),
-        )
-        provider = provider_names[int(provider_choice) - 1]
+        # Provider selection with manual validation
+        while True:
+            provider_choice = typer.prompt("Select provider", type=str)
+            try:
+                choice_num = int(provider_choice)
+                if 1 <= choice_num <= len(provider_names):
+                    provider_name = provider_names[choice_num - 1]
+                    break
+                else:
+                    typer.echo(f"Invalid choice. Please enter a number between 1 and {len(provider_names)}")
+            except ValueError:
+                typer.echo("Invalid input. Please enter a number.")
         
         # Default model IDs
-        provider_type = config.providers[provider].type
+        provider_type = config.providers[provider_name].type
         default_models = {
-            "kimi": "kimi-latest",
-            "openai_legacy": "gpt-4",
-            "openai_responses": "gpt-4",
+            "kimi": "moonshot-v1-8k",
+            "openai_legacy": "gpt-4o",
+            "openai_responses": "gpt-4o",
             "anthropic": "claude-3-5-sonnet-latest",
             "_chaos": "chaos-model",
         }
@@ -391,7 +447,7 @@ def interactive_setup():
             capabilities.append("thinking")
         
         model = LLMModel(
-            provider=provider,
+            provider=provider_name,
             model=model_id,
             max_context_size=max_context,
             capabilities=set(capabilities) if capabilities else None,
@@ -401,21 +457,53 @@ def interactive_setup():
         typer.echo(f"\nModel '{model_name}' added successfully.\n")
     
     # Set default model
-    if not config.default_model and config.models:
-        typer.echo("Step 3: Set Default Model")
-        typer.echo("-" * 40)
-        
-        typer.echo("\nAvailable models:")
-        model_names = list(config.models.keys())
-        for i, name in enumerate(model_names, 1):
-            typer.echo(f"  {i}. {name}")
-        
-        default_choice = typer.prompt(
-            "Select default model",
-            type=typer.Choice([str(i) for i in range(1, len(model_names) + 1)]),
-        )
-        config.default_model = model_names[int(default_choice) - 1]
-        typer.echo(f"\nDefault model set to '{config.default_model}'.")
+    if config.models:
+        if not config.default_model:
+            typer.echo("\nStep 3: Set Default Model")
+            typer.echo("-" * 40)
+            
+            typer.echo("\nAvailable models:")
+            model_names = list(config.models.keys())
+            for i, name in enumerate(model_names, 1):
+                typer.echo(f"  {i}. {name}")
+            
+            # Default model selection with manual validation
+            while True:
+                default_choice = typer.prompt("Select default model", type=str)
+                try:
+                    choice_num = int(default_choice)
+                    if 1 <= choice_num <= len(model_names):
+                        config.default_model = model_names[choice_num - 1]
+                        break
+                    else:
+                        typer.echo(f"Invalid choice. Please enter a number between 1 and {len(model_names)}")
+                except ValueError:
+                    typer.echo("Invalid input. Please enter a number.")
+            typer.echo(f"\nDefault model set to '{config.default_model}'.")
+        else:
+            # Ask if user wants to change default
+            current_default = config.default_model
+            typer.echo(f"\nCurrent default model: {current_default}")
+            if typer.confirm("Do you want to change the default model?", default=False):
+                typer.echo("\nAvailable models:")
+                model_names = list(config.models.keys())
+                for i, name in enumerate(model_names, 1):
+                    is_current = " (current)" if name == current_default else ""
+                    typer.echo(f"  {i}. {name}{is_current}")
+                
+                # Change default model selection with manual validation
+                while True:
+                    default_choice = typer.prompt("Select new default model", type=str)
+                    try:
+                        choice_num = int(default_choice)
+                        if 1 <= choice_num <= len(model_names):
+                            config.default_model = model_names[choice_num - 1]
+                            break
+                        else:
+                            typer.echo(f"Invalid choice. Please enter a number between 1 and {len(model_names)}")
+                    except ValueError:
+                        typer.echo("Invalid input. Please enter a number.")
+                typer.echo(f"\nDefault model changed to '{config.default_model}'.")
     
     # Save configuration
     save_config(config, config_file)
