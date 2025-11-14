@@ -181,8 +181,61 @@ async def _setup() -> _SetupResult | None:
         if not api_key:
             return None
 
+    # If using existing provider, show configured models first (hybrid mode)
+    if use_existing == "Use existing provider" and platform.id in config.providers:
+        # Get all configured models for this provider
+        configured_models = [
+            (model_id, model)
+            for model_id, model in config.models.items()
+            if model.provider == platform.id
+        ]
+        
+        if configured_models:
+            # Build hybrid choices: configured models + discover option
+            choices_list = []
+            model_display_map = {}
+            
+            # Add configured models
+            for model_id, model in configured_models:
+                display_name = f"✅ {model_id} ({model.max_context_size // 1000}K)"
+                choices_list.append(display_name)
+                model_display_map[display_name] = model_id
+            
+            # Add discover new models option
+            discover_option = "🔍 Discover new models from API"
+            choices_list.append(discover_option)
+            model_display_map[discover_option] = "__DISCOVER__"
+            
+            # Prompt user to select
+            selected_display = await _prompt_choice(
+                header="Select existing model or discover new ones",
+                choices=choices_list,
+            )
+            
+            if not selected_display:
+                console.print("[red]No model selected[/red]")
+                return None
+            
+            selected_model_id = model_display_map[selected_display]
+            
+            # If user selected a configured model, return immediately
+            if selected_model_id != "__DISCOVER__":
+                model = config.models[selected_model_id]
+                console.print(f"[green]✓[/green] Using configured model: {selected_model_id}")
+                return _SetupResult(
+                    platform=platform,
+                    api_key=SecretStr(api_key),
+                    model_id=selected_model_id,
+                    max_context_size=model.max_context_size,
+                )
+            
+            # Otherwise, fall through to API discovery
+            console.print(f"[dim]Discovering models from {platform.name}...[/dim]")
+
     # list models
-    models_url = f"{platform.base_url}/models"
+    # Remove trailing slash from base_url to avoid double slashes
+    base_url = platform.base_url.rstrip('/')
+    models_url = f"{base_url}/models"
 
     # Prepare headers based on provider type
     headers = {"Authorization": f"Bearer {api_key}"}
@@ -223,7 +276,7 @@ async def _setup() -> _SetupResult | None:
         return None
 
     model_id = await _prompt_choice(
-        header="Select the model",
+        header="Select the model from API",
         choices=model_ids,
     )
     if not model_id:
@@ -232,11 +285,30 @@ async def _setup() -> _SetupResult | None:
 
     model = model_dict[model_id]
 
+    # Try to get context length from model info (Kimi API provides this)
+    # For OpenAI-compatible APIs, we need to prompt the user
+    max_context_size = model.get("context_length")
+    if max_context_size is None:
+        # For OpenAI-compatible APIs, prompt user for context length
+        console.print(f"\n[yellow]Note:[/yellow] Model '{model_id}' does not provide context length information.")
+        context_size_str = await _prompt_text(
+            "Enter max context size (e.g., 128000 for 128K, 32768 for 32K)",
+            is_password=False,
+        )
+        if not context_size_str:
+            console.print("[red]Context size is required[/red]")
+            return None
+        try:
+            max_context_size = int(context_size_str)
+        except ValueError:
+            console.print(f"[red]Invalid context size: {context_size_str}[/red]")
+            return None
+
     return _SetupResult(
         platform=platform,
         api_key=SecretStr(api_key),
         model_id=model_id,
-        max_context_size=model["context_length"],
+        max_context_size=max_context_size,
     )
 
 

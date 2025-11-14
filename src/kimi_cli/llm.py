@@ -139,9 +139,9 @@ def create_llm(
             if session_id:
                 chat_provider = chat_provider.with_generation_kwargs(prompt_cache_key=session_id)
         case "openai_legacy":
-            from kosong.contrib.chat_provider.openai_legacy import OpenAILegacy
+            from kimi_cli.openai_fixed import OpenAILegacyFixed
 
-            chat_provider = OpenAILegacy(
+            chat_provider = OpenAILegacyFixed(
                 model=model.model,
                 base_url=provider.base_url,
                 api_key=provider.api_key.get_secret_value(),

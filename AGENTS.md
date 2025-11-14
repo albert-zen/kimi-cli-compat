@@ -231,3 +231,46 @@ Builtin variables available in system prompts:
 This project follows semantic versioning. For detailed version history, release notes, and changes across all versions, please refer to `CHANGELOG.md` in the project root.
 
 Current version: 0.54
+
+## Development Workflow
+
+### Project Structure Analysis
+
+The project is organized with a clear separation of concerns:
+
+- **Configuration Management**: Centralized in `src/kimi_cli/config.py` with Pydantic models for type safety
+- **Agent System**: YAML-based specifications allowing easy customization and extension
+- **Tool Architecture**: Modular design with dependency injection and comprehensive error handling
+- **UI Layer**: Multiple interface modes supporting different use cases (interactive, scripting, protocol-based)
+- **Testing**: Comprehensive test suite with fixtures and mock providers for reliable testing
+
+### Key Configuration Files
+
+- `pyproject.toml`: Project metadata, dependencies, and tool configurations
+- `kimi.spec`: PyInstaller configuration for standalone executable builds
+- `Makefile`: Development automation with targets for formatting, testing, and building
+- `src/kimi_cli/agents/default/agent.yaml`: Default agent configuration with tool selection
+
+### Build Process
+
+1. **Development Setup**: Uses `uv` for fast dependency management and virtual environments
+2. **Code Quality**: Enforced through ruff (formatting/linting) and pyright (type checking)
+3. **Testing**: pytest with asyncio support for comprehensive test coverage
+4. **Distribution**: PyInstaller creates standalone executables for Windows, macOS, and Linux
+
+### Runtime Architecture
+
+- **Async Foundation**: Built on asyncio for concurrent operations and responsive UI
+- **Event-Driven**: Message-based communication between components using DenwaRenji
+- **Retry Mechanisms**: Tenacity-based retry logic for robust error handling
+- **Session Management**: Persistent sessions with context compaction and history tracking
+- **Tool Integration**: MCP support for external tools and custom tool development
+
+### Platform Support
+
+- **Cross-Platform**: Supports Windows, macOS, and Linux
+- **Shell Integration**: Platform-aware command execution (CMD on Windows, Bash on Unix)
+- **Path Handling**: Proper path resolution across different operating systems
+- **Encoding**: UTF-8 support for international compatibility
+
+This comprehensive documentation serves as a complete reference for AI coding agents working with the Kimi CLI project, covering all aspects from development setup to deployment and maintenance.
