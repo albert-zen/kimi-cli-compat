@@ -95,7 +95,7 @@ async def test_replace_unicode_content(str_replace_file_tool: StrReplaceFile, te
     """Test replacing unicode content."""
     file_path = temp_work_dir / "test.txt"
     original_content = "Hello 世界! café"
-    file_path.write_text(original_content)
+    file_path.write_text(original_content, encoding="utf-8")
 
     result = await str_replace_file_tool(
         Params(path=str(file_path), edit=Edit(old="世界", new="地球"))
@@ -103,7 +103,7 @@ async def test_replace_unicode_content(str_replace_file_tool: StrReplaceFile, te
 
     assert isinstance(result, ToolOk)
     assert "successfully edited" in result.message
-    assert file_path.read_text() == "Hello 地球! café"
+    assert file_path.read_text(encoding="utf-8") == "Hello 地球! café"
 
 
 @pytest.mark.asyncio

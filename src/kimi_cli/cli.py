@@ -23,6 +23,7 @@ cli = typer.Typer(
     add_completion=False,
     context_settings={"help_option_names": ["-h", "--help"]},
     help="Kimi, your next CLI agent.",
+    invoke_without_command=True,
 )
 
 UIMode = Literal["shell", "print", "acp", "wire"]
@@ -36,8 +37,9 @@ def _version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
-@cli.command()
-def kimi(
+@cli.callback(invoke_without_command=True)
+def main(
+    ctx: typer.Context,
     version: Annotated[
         bool,
         typer.Option(
@@ -198,6 +200,10 @@ def kimi(
     """Kimi, your next CLI agent."""
     del version  # handled in the callback
 
+    # Only run main CLI if no subcommand is invoked
+    if ctx is not None and ctx.invoked_subcommand is not None:
+        return
+        
     from kimi_cli.app import KimiCLI
     from kimi_cli.session import Session
     from kimi_cli.share import get_share_dir

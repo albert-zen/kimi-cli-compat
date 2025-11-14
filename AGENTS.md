@@ -20,8 +20,8 @@ Kimi CLI is an interactive command-line interface agent specializing in software
 
 ### Core Components
 
-1. **Agent System** (`src/kimi_cli/agent.py`)
-   - YAML-based agent specifications
+1. **Agent System** (`src/kimi_cli/agentspec.py`)
+   - YAML-based agent specifications in `src/kimi_cli/agents/default/`
    - System prompt templating with builtin arguments
    - Tool loading and dependency injection
    - Subagent support for task delegation
@@ -36,6 +36,7 @@ Kimi CLI is an interactive command-line interface agent specializing in software
    - **Shell**: Interactive terminal interface (default)
    - **Print**: Non-interactive mode for scripting
    - **ACP**: Agent Client Protocol server mode
+   - **Wire**: Wire protocol for external integration
 
 4. **Tool System** (`src/kimi_cli/tools/`)
    - Modular tool architecture with dependency injection
@@ -48,13 +49,16 @@ Kimi CLI is an interactive command-line interface agent specializing in software
 ```
 src/kimi_cli/
 ├── agents/           # Default agent configurations
+│   └── default/     # Default agent with YAML specs
 ├── soul/            # Core agent execution logic
 ├── tools/           # Tool implementations
 │   ├── bash/       # Shell command execution
 │   ├── file/       # File operations (read, write, grep, etc.)
 │   ├── web/        # Web search and URL fetching
 │   ├── task/       # Subagent task delegation
-│   └── dmail/      # Time-travel messaging system
+│   ├── dmail/      # Time-travel messaging system
+│   ├── think/      # Internal reasoning tool
+│   └── todo/       # Task management
 └── ui/              # User interface implementations
 ```
 
@@ -68,6 +72,9 @@ uv sync
 
 # Install development dependencies
 uv sync --group dev
+
+# Install from PyPI
+uv tool install kimi-cli
 ```
 
 ### Build Commands
@@ -86,7 +93,11 @@ make test
 # or: uv run pytest tests -vv
 
 # Build standalone executable
-uv run pyinstaller kimi.spec
+make build
+# or: uv run pyinstaller kimi.spec
+
+# Run AI-powered tests
+make ai-test
 ```
 
 ### Configuration
@@ -99,6 +110,14 @@ Default configuration includes:
 - Model configurations with context size limits
 - Loop control parameters (max steps, retries)
 - Service configurations (Moonshot Search API)
+
+Configuration management commands:
+```bash
+kimi config show          # Show current configuration
+kimi config model list    # List available models
+kimi config provider list # List providers
+kimi config setup         # Interactive setup wizard
+```
 
 ## Testing Strategy
 
@@ -114,12 +133,20 @@ Test files follow the pattern `test_*.py` and are organized by component:
 - `test_bash.py`: Shell command execution
 - `test_*_file.py`: File operation tools
 - `test_task_subagents.py`: Subagent functionality
+- `test_model_switching.py`: Model switching features
+
+Key test fixtures in `tests/conftest.py`:
+- `config`: Config instance with test settings
+- `llm`: LLM instance with MockChatProvider
+- `session`: Session instance for testing
+- `runtime`: Runtime instance with all dependencies
+- Individual tool fixtures for each tool
 
 ## Code Style Guidelines
 
 - **Line Length**: 100 characters maximum
 - **Formatter**: ruff with specific rule selection
-- **Type Hints**: Enforced by pyright
+- **Type Hints**: Enforced by pyright with strict mode for core modules
 - **Import Organization**: isort rules applied
 - **Error Handling**: Specific exception types with proper chaining
 - **Logging**: Structured logging with loguru
@@ -145,14 +172,14 @@ Selected ruff rules:
 
 ### Custom Agent Creation
 
-1. Create agent specification file (YAML format)
+1. Create agent specification file (YAML format) in `src/kimi_cli/agents/`
 2. Define system prompt with template variables
 3. Select and configure tools
 4. Optionally extend existing agents
 
 ### Available Tools
 
-- **Bash**: Execute shell commands
+- **Bash/CMD**: Execute shell commands (platform-aware)
 - **ReadFile**: Read file contents with line limits
 - **WriteFile**: Write content to files
 - **Glob**: File pattern matching
@@ -178,10 +205,29 @@ Builtin variables available in system prompts:
 ## Deployment
 
 - **PyPI Package**: Distributed as `kimi-cli`
-- **Standalone Binary**: Built with PyInstaller
+- **Standalone Binary**: Built with PyInstaller (~62MB)
 - **Entry Point**: `kimi` command-line tool
 - **Configuration**: User-specific config in `~/.kimi/`
+
+### Recent Build Success (2025-11-14)
+
+- Successfully built Windows executable with all features
+- Verified configuration management, model switching, and CLI commands
+- Complete tool integration including bash, file operations, web search
+- Interactive model switching with `/model` meta-commands
+
+## Key Dependencies
+
+- `kosong==0.25.0` - Custom LLM framework
+- `typer==0.20.0` - CLI framework
+- `pydantic==2.12.4` - Data validation
+- `rich==14.2.0` - Terminal formatting
+- `aiohttp==3.13.2` - Async HTTP client
+- `fastmcp==2.12.5` - MCP (Model Context Protocol) support
+- `tenacity==9.1.2` - Retry mechanisms
 
 ## Version History
 
 This project follows semantic versioning. For detailed version history, release notes, and changes across all versions, please refer to `CHANGELOG.md` in the project root.
+
+Current version: 0.54
