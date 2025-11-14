@@ -185,9 +185,17 @@ def create_llm(
 
 def _derive_capabilities(provider: LLMProvider, model: LLMModel) -> set[ModelCapability]:
     capabilities = model.capabilities or set()
-    if provider.type != "kimi":
-        return capabilities
-
-    if model.model == "kimi-for-coding" or "thinking" in model.model:
+    
+    # Auto-detect thinking capability for known reasoning models
+    model_lower = model.model.lower()
+    if any(reasoning_model in model_lower for reasoning_model in [
+        "thinking", "reasoning", "r1", "deepseek-r1", "deepseek-reasoner", 
+        "o1", "o1-mini", "o3", "qwq", "qwq-32b", "reasoner"
+    ]):
         capabilities.add("thinking")
+    
+    # Kimi-specific thinking models
+    if provider.type == "kimi" and model.model == "kimi-for-coding":
+        capabilities.add("thinking")
+        
     return capabilities
