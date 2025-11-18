@@ -132,7 +132,7 @@ wheels = [
 
 [[package]]
 name = "anthropic"
-version = "0.72.1"
+version = "0.74.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -144,9 +144,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/dd/f3/feb750a21461090ecf48bbebcaa261cd09003cc1d14e2fa9643ad59edd4d/anthropic-0.72.1.tar.gz", hash = "sha256:a6d1d660e1f4af91dddc732f340786d19acaffa1ae8e69442e56be5fa6539d51", size = 415395, upload-time = "2025-11-11T16:53:29.001Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/f9/baa1b885c8664b446e6a13003938046901e54ffd70b532bbebd01256e34b/anthropic-0.74.0.tar.gz", hash = "sha256:114ec10cb394b6764e199da06335da4747b019c5629e53add33572f66964ad99", size = 428958, upload-time = "2025-11-18T15:29:47.579Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/05/d9d45edad1aa28330cea09a3b35e1590f7279f91bb5ab5237c70a0884ea3/anthropic-0.72.1-py3-none-any.whl", hash = "sha256:81e73cca55e8924776c8c4418003defe6bf9eaf0cd92beb94c8dbf537b95316f", size = 357373, upload-time = "2025-11-11T16:53:27.438Z" },
+    { url = "https://files.pythonhosted.org/packages/61/27/8c404b290ec650e634eacc674df943913722ec21097b0476d68458250c2f/anthropic-0.74.0-py3-none-any.whl", hash = "sha256:df29b8dfcdbd2751fa31177f643d8d8f66c5315fe06bdc42f9139e9f00d181d5", size = 371474, upload-time = "2025-11-18T15:29:45.748Z" },
 ]
 
 [[package]]
@@ -851,7 +851,7 @@ requires-dist = [
     { name = "aiohttp", specifier = "==3.13.2" },
     { name = "fastmcp", specifier = "==2.12.5" },
     { name = "httpx", extras = ["socks"], specifier = "==0.28.1" },
-    { name = "kosong", specifier = "==0.25.0" },
+    { name = "kosong", specifier = "==0.25.1" },
     { name = "loguru", specifier = "==0.7.3" },
     { name = "patch-ng", specifier = "==1.19.0" },
     { name = "pillow", specifier = "==12.0.0" },
@@ -878,7 +878,7 @@ dev = [
 
 [[package]]
 name = "kosong"
-version = "0.25.0"
+version = "0.25.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
@@ -889,9 +889,9 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e4/cb/705713862738c55a814347b30c374c2e01ce8080a6aa418ca0bf10970f18/kosong-0.25.0.tar.gz", hash = "sha256:b372a5298eebf500c07e1d893bfcb059443c770d436bb66c159cf35279456c48", size = 24426, upload-time = "2025-11-13T06:07:29.254Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/25/252cf875df6cbd4d9cf6397e1116040e3178a2063771dfd9986b380d03d2/kosong-0.25.1.tar.gz", hash = "sha256:e17ae79b8ada664af622db06f64853c36373d240329f8e9dd239393c8bddd265", size = 24508, upload-time = "2025-11-18T08:24:33.072Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/7c/e97c959a51a1ef646c3b0d0daa2261eb3eacba77c7f00f17ff1306a28ebf/kosong-0.25.0-py3-none-any.whl", hash = "sha256:c2cfd180f7d9fbfa72af0432aacf6ffef082da5164f5621c589ff0eee0ad5137", size = 37746, upload-time = "2025-11-13T06:07:28.114Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/f7/839f2967cb3c742d82f9681e98a48f2181b0a6517fcb812d8ce819108e93/kosong-0.25.1-py3-none-any.whl", hash = "sha256:5dcef0634a44a1b35b4f798fed67c18d9e293332ca74fe052b1a59aa2e79befe", size = 37718, upload-time = "2025-11-18T08:24:31.916Z" },
 ]
 
 [[package]]
