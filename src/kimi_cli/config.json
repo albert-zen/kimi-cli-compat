@@ -3,7 +3,7 @@
     "kimi": {
       "type": "kimi",
       "base_url": "https://api.moonshot.cn/v1",
-      "api_key": "test-key"
+      "api_key": ""
     }
   },
   "models": {

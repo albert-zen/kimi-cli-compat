@@ -9,12 +9,17 @@ Kimi CLI is an interactive command-line interface agent specializing in software
 - **Language**: Python 3.13+
 - **Package Management**: uv (modern Python package manager)
 - **Build System**: uv_build
-- **CLI Framework**: Typer
-- **LLM Integration**: kosong (custom LLM framework)
-- **Async Runtime**: asyncio
+- **CLI Framework**: Typer 0.20.0
+- **LLM Integration**: kosong 0.25.0 (custom LLM framework)
+- **Async Runtime**: asyncio with aiohttp 3.13.2
 - **Testing**: pytest with asyncio support
 - **Code Quality**: ruff (linting/formatting), pyright (type checking)
 - **Distribution**: PyInstaller for standalone executables
+- **Data Validation**: Pydantic 2.12.4
+- **Terminal UI**: rich 14.2.0, prompt-toolkit 3.0.52
+- **Retry Logic**: tenacity 9.1.2
+- **MCP Support**: fastmcp 2.12.5 (Model Context Protocol)
+- **Web Scraping**: trafilatura 2.0.0
 
 ## Architecture
 
@@ -29,7 +34,7 @@ Kimi CLI is an interactive command-line interface agent specializing in software
 2. **Soul Architecture** (`src/kimi_cli/soul/`)
    - `KimiSoul`: Main agent execution engine
    - `Context`: Session history management
-   - `DenwaRenji`: Communication hub for tools
+   - `DenwaRenji`: Communication hub for tools (電話連絡 - "phone contact")
    - Event-driven architecture with retry mechanisms
 
 3. **UI Modes** (`src/kimi_cli/ui/`)
@@ -51,15 +56,24 @@ src/kimi_cli/
 ├── agents/           # Default agent configurations
 │   └── default/     # Default agent with YAML specs
 ├── soul/            # Core agent execution logic
+│   ├── kimisoul.py  # Main agent execution logic
+│   ├── context.py   # Session history management
+│   ├── runtime.py   # Dependency injection runtime
+│   └── denwarenji.py # Communication hub
 ├── tools/           # Tool implementations
-│   ├── bash/       # Shell command execution
+│   ├── bash/       # Shell command execution (platform-aware)
 │   ├── file/       # File operations (read, write, grep, etc.)
 │   ├── web/        # Web search and URL fetching
 │   ├── task/       # Subagent task delegation
 │   ├── dmail/      # Time-travel messaging system
 │   ├── think/      # Internal reasoning tool
 │   └── todo/       # Task management
-└── ui/              # User interface implementations
+├── ui/              # User interface implementations
+│   ├── shell/      # Interactive terminal (default)
+│   ├── print/      # Non-interactive scripting
+│   ├── acp/        # Agent Client Protocol server
+│   └── wire/       # Wire protocol for IPC
+└── utils/           # Utility functions
 ```
 
 ## Build and Development
@@ -272,5 +286,24 @@ The project is organized with a clear separation of concerns:
 - **Shell Integration**: Platform-aware command execution (CMD on Windows, Bash on Unix)
 - **Path Handling**: Proper path resolution across different operating systems
 - **Encoding**: UTF-8 support for international compatibility
+
+## Build System Details
+
+### External Dependencies
+- **ripgrep**: Auto-downloaded (v15.0.0) for Windows/Unix platforms
+- **Platform Detection**: Automatic target architecture detection
+- **Cross-Platform Support**: Dedicated handling for different operating systems
+
+### PyInstaller Configuration
+- **Entry Point**: `src/kimi_cli/cli.py`
+- **Compression**: UPX compression enabled
+- **Console Application**: Built as console app with all dependencies bundled
+- **Custom Utils**: Uses `kimi_cli.utils.pyinstaller` for datas and hiddenimports
+
+### Type Checking Configuration
+- **Mode**: Standard type checking with strict mode for core modules
+- **Strict Modules**: prompts, soul, tools, ui components
+- **Include Paths**: src, tests, tests_ai/scripts
+- **Exclude**: __pycache__ directories
 
 This comprehensive documentation serves as a complete reference for AI coding agents working with the Kimi CLI project, covering all aspects from development setup to deployment and maintenance.

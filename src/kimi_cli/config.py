@@ -128,7 +128,7 @@ def load_config(config_file: Path | None = None) -> Config:
 
     if not config_file.exists():
         config = get_default_config()
-        logger.debug("No config file found, creating default config: {config}", config=config)
+        logger.debug("No config file found, creating default configuration")
         with open(config_file, "w", encoding="utf-8") as f:
             f.write(config.model_dump_json(indent=2, exclude_none=True))
         return config

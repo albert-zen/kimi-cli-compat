@@ -50,7 +50,7 @@ class KimiCLI:
             AgentSpecError(KimiCLIException): When the agent specification is invalid.
         """
         config = load_config(config_file)
-        logger.info("Loaded config: {config}", config=config)
+        logger.info("Configuration loaded successfully")
 
         model: LLMModel | None = None
         provider: LLMProvider | None = None

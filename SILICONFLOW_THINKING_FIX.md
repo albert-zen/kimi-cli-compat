@@ -10,18 +10,12 @@
 
 ## 根本原因分析
 
-### 问题1：默认 capabilities 设置不当
 
 **位置**：`src/kimi_cli/ui/shell/__init__.py` 第50行
 ```python
 model_capabilities=self.soul.model_capabilities or set(),
 ```
 
-**问题**：当模型没有显式配置 capabilities 时，默认使用空集合 `set()`，导致即使模型支持 thinking，UI 也无法识别。
-
-**修复**：改为默认包含 thinking
-```python
-model_capabilities=self.soul.model_capabilities or {"thinking"},
 ```
 
 ### 问题2：推理模型自动检测不足
